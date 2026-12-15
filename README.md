@@ -6,10 +6,10 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg"><img src="profile/cards/stack-light.svg" alt="Stack: Python, TypeScript, JavaScript, Java, PyTorch, TensorFlow, scikit-learn, OpenCV, React, Next.js, Tailwind, FastAPI, Node.js, PostgreSQL, Docker, Git" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg"><img src="profile/cards/stats-light.svg" alt="Activity: 554 commits, 34 pull requests, 0 issues, 26 stars, 52 repositories" width="49%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg"><img src="profile/cards/stats-light.svg" alt="Activity: 555 commits, 29 pull requests, 0 issues, 26 stars, 52 repositories" width="49%"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg"><img src="profile/cards/languages-light.svg" alt="Languages: Python 60%, Jupyter Notebook 13%, TypeScript 10%, JavaScript 8%, Other 9%" width="49%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg"><img src="profile/cards/streak-light.svg" alt="Contributions: 584 in the last year, current streak 1 days, longest streak 13 days" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg"><img src="profile/cards/streak-light.svg" alt="Contributions: 585 in the last year, current streak 1 days, longest streak 13 days" width="100%"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-head-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/projects-head-light.svg"><img src="profile/cards/projects-head-light.svg" alt="Projects: RDD-YOLO, DocuVerify, Document-Planner, RAG-Medical-Assistant" width="100%"></picture>
 
