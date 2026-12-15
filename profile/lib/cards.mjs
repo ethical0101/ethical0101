@@ -1,14 +1,23 @@
 import { Card } from './card.mjs';
 import { textCells } from './pixelfont.mjs';
-import { iconSvg } from './icons.mjs';
+import { iconSvg, iconFor } from './icons.mjs';
 import { level, streaks, languageShares } from './data.mjs';
 import { rng, shortHash, mix, wrap, fmtNum, fmtDate, clamp } from './util.mjs';
 
 const WIDE = 1280, HALF = 630;
 
+/** Small card title: red square, bold name, muted command (the "■ about  git log --graph" style). */
+function head(c, name, cmd, x = 40) {
+  const a = c.q('fade', 0, [0, 8], 3);
+  c.rect(x, 30, 14, 14, 'l3', { rx: 2.5, anim: c.q('pop', 0, [0, 6]) });
+  c.text(x + 26, 44, name, { size: 21, bold: true, anim: a });
+  c.text(x + 26 + name.length * 12.6 + 16, 44, cmd, { size: 17, cls: 'mu', anim: a });
+}
+const lum = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+
 // ───────────────────────────── 1. header ─────────────────────────────
 function header({ cfg, data, P, mode, photo }) {
-  const c = new Card('header', WIDE, 420, P, 12, `${cfg.name}, ${cfg.role}, ${cfg.location}`);
+  const c = new Card('header', WIDE, 420, P, 10, `${cfg.name}, ${cfg.role}, ${cfg.location}`);
 
   // photo: 40x40 squares, 7 shades of the accent; brightness is flipped between light and dark so it always reads as a face
   const stops = P.squares.slice(1, 5), shades = [];
@@ -32,44 +41,44 @@ function header({ cfg, data, P, mode, photo }) {
   const rows = Math.max(9, Math.floor(264 / gp)), gw = cols * gp - 3, gh = rows * gp - 3;
   const gx = 1248 - gw, gy = 30, r = rng('grid-' + cfg.name);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    const v = r(), lv = v < 0.5 ? 0 : v < 0.82 ? 1 : 2;           // quiet background so the name stands out
+    const v = r(), lv = v < 0.94 ? 0 : 1;          // near-empty background so the name stands out
     c.rect(gx + x * gp, gy + y * gp, gs, gs, 'l' + lv, { rx: Math.max(2, gs / 6), anim: c.q('pop', clamp(x / cols * 0.8 + r() * 0.2), [4, 30]) });
   }
   const sc = Math.floor((cols - tc) / 2), sr = Math.floor((rows - 7) / 2), clip = [];
   for (const [x, y] of cells) {
     const X = gx + (sc + x) * gp, Y = gy + (sr + y) * gp;
-    c.rect(X, Y, gs, gs, 'l4', { rx: Math.max(2, gs / 6), anim: c.q('pop', x / Math.max(1, tc - 1), [34, 56]) });
+    c.rect(X, Y, gs, gs, 'nm', { rx: Math.max(2, gs / 6), anim: c.q('pop', x / Math.max(1, tc - 1), [34, 56]) });
     clip.push(`<rect x="${X}" y="${Y}" width="${gs}" height="${gs}" rx="${Math.max(2, gs / 6)}"/>`);
   }
   c.defs.push(`<clipPath id="nm">${clip.join('')}</clipPath>`,
     `<linearGradient id="sw"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`);
   c.raw(`<g clip-path="url(#nm)"><rect class="sweep" x="${gx - 220}" y="${gy}" width="200" height="${gh}" fill="url(#sw)" opacity="0"/></g>`);
-  c.css += `@keyframes sw{0%,57%{transform:translateX(0);opacity:0}58%{opacity:1}74%{transform:translateX(${gw + 220}px);opacity:1}75%,100%{transform:translateX(${gw + 220}px);opacity:0}}.sweep{animation:sw ${c.a.D}s linear infinite}`;
+  c.css += `@keyframes sw{0%,57%{transform:translateX(0);opacity:0}58%{opacity:1}74%{transform:translateX(${gw + 220}px);opacity:1}75%,100%{transform:translateX(${gw + 220}px);opacity:0}}.sweep{animation:sw ${c.a.D}s linear 1 both}`;
 
-  const mid = gx + gw / 2, below = gy + gh;
-  c.text(mid, below + 48, cfg.role, { size: 28, bold: true, anchor: 'middle', anim: c.q('fade', 0, [40, 56], 4) });
-  c.text(mid, below + 86, cfg.location, { size: 20, cls: 'mu', anchor: 'middle', anim: c.q('fade', 1, [40, 56], 4) });
+  const below = gy + gh;
+  c.text(gx, below + 46, cfg.role, { size: 27, bold: true, anim: c.q('fade', 0, [40, 56], 4) });
+  c.rect(gx, below + 66, 12, 12, 'l3', { rx: 2, anim: c.q('pop', 1, [40, 56]) });
+  c.text(gx + 24, below + 78, cfg.location, { size: 19, cls: 'mu', anim: c.q('fade', 1, [40, 56], 4) });
   return c;
 }
 
 // ───────────────────────────── 2. about (git log --graph) ─────────────────────────────
 function about({ cfg, P }) {
-  const items = cfg.about.slice(0, 4), pitch = 62, cy0 = 118;
-  const c = new Card('about', WIDE, cy0 + (items.length - 1) * pitch + 52, P, 11, 'About, as a git log graph: ' + items.map((i) => `${i.message} (${i.date})`).join('; '));
-  [3, 2, 1].forEach((lv, i) => c.rect(40 + i * 20, 30, 12, 12, 'l' + lv, { anim: c.q('pop', i / 2, [0, 6]) }));
-  c.text(124, 43, `~/${cfg.github} $ git log --graph --oneline --decorate`, { size: 18, cls: 'mu', anim: c.q('fade', 0, [0, 8]) });
-  c.rect(40, 66, WIDE - 80, 1.5, 'bd');
-  const win = [6, 38], n = items.length;
+  const items = cfg.about.slice(0, 4), pitch = 54, cy0 = 112, n = items.length;
+  const c = new Card('about', WIDE, cy0 + (n - 1) * pitch + 46, P, 8, 'About, as a git log graph: ' + items.map((i) => `${i.message} (${i.date})`).join('; '));
+  c.css += `.nd{fill:${P.card};stroke:${P.squares[3]};stroke-width:2.5}`;
+  head(c, 'about', 'git log --graph');
+  const win = [6, 40];
   items.forEach((it, i) => {
     const cy = cy0 + i * pitch, f = n > 1 ? i / (n - 1) : 0, a = c.q('fade', f, win, 3);
-    if (i < n - 1) c.rect(59, cy + 8, 2, pitch - 16, 'l2', { anim: c.q('growY', clamp(f + 0.5 / Math.max(1, n - 1)), win, 5) });
-    c.rect(52, cy - 8, 16, 16, i === 0 ? 'l4' : 'l3', { anim: c.q('pop', f, win) });
-    const hash = shortHash(it.message);
-    c.text(96, cy + 7, hash, { size: 22, bold: true, cls: 'l3', anim: a });
-    let x = 96 + 7 * 13.2 + 14;
-    if (i === 0) { c.text(x, cy + 7, '(HEAD -> main)', { size: 22, bold: true, cls: 'l4', anim: a }); x += 14 * 13.2 + 14; }
-    c.text(x, cy + 7, it.message, { size: 22, anim: a });
-    c.text(WIDE - 40, cy + 7, it.date, { size: 20, cls: 'mu', anchor: 'end', anim: a });
+    if (i < n - 1) c.rect(59, cy + 8, 2, pitch - 16, 'l3', { anim: c.q('growY', clamp(f + 0.5 / Math.max(1, n - 1)), win, 5) });
+    if (i === 0) c.rect(53, cy - 7, 14, 14, 'nd', { rx: 2.5, anim: c.q('pop', f, win) });
+    else c.rect(52, cy - 8, 16, 16, 'l3', { rx: 2.5, anim: c.q('pop', f, win) });
+    c.text(92, cy + 7, shortHash(it.message), { size: 21, cls: 'mu', anim: a });
+    let x = 92 + 7 * 12.6 + 14;
+    if (i === 0) { c.text(x, cy + 7, '(HEAD -> main)', { size: 21, bold: true, cls: 'l3', anim: a }); x += 14 * 12.6 + 14; }
+    c.text(x, cy + 7, it.message, { size: 21, anim: a });
+    c.text(WIDE - 40, cy + 7, it.date, { size: 18, cls: 'mu', anchor: 'end', anim: a });
   });
   return c;
 }
@@ -78,15 +87,15 @@ function about({ cfg, P }) {
 function stack({ cfg, P }) {
   const items = cfg.stack.slice(0, 16), per = 8, tw = 136, gap = 16, x0 = 40, y0 = 80;
   const rows = Math.ceil(items.length / per);
-  const c = new Card('stack', WIDE, y0 + rows * tw + (rows - 1) * gap + 40, P, 13, 'Stack: ' + items.map((i) => i.name).join(', '));
-  c.text(40, 46, '$ ls ./stack', { size: 20, cls: 'mu', anim: c.q('fade', 0, [0, 8]) });
-  c.text(WIDE - 40, 46, `${items.length} tools`, { size: 20, cls: 'mu', anchor: 'end', anim: c.q('fade', 0, [0, 8]) });
+  const c = new Card('stack', WIDE, y0 + rows * tw + (rows - 1) * gap + 40, P, 9, 'Stack: ' + items.map((i) => i.name).join(', '));
+  head(c, 'stack', `ls ~/stack | wc -l   ${items.length}`);
   items.forEach((it, i) => {
     const x = x0 + (i % per) * (tw + gap), y = y0 + Math.floor(i / per) * (tw + gap);
     const fs = Math.min(17, Math.floor(112 / (it.name.length * 0.6)));
     c.raw(`<g class="${c.q('flip', i / Math.max(1, items.length - 1), [4, 40], 4)}">`);
     c.rect(x, y, tw, tw, 'l0 bds', { rx: 12, extra: ' stroke-width="1.5"' });
-    c.raw(iconSvg(it.icon, x + tw / 2 - 26, y + 22, 52, 'l3'));
+    const ic = iconFor(it.icon), dark = P.card.toLowerCase() < '#808080', ok = ic.hex && (dark ? lum(ic.hex) > 0.12 : lum(ic.hex) < 0.8);
+    c.raw(iconSvg(it.icon, x + tw / 2 - 26, y + 22, 52, ic.kind === 'fill' ? 'tx' : 'l3', ic.kind === 'fill' ? (ok ? ic.hex : P.text) : undefined));
     c.text(x + tw / 2, y + 104, it.name, { size: fs, bold: true, anchor: 'middle' });
     c.raw('</g>');
   });
@@ -95,9 +104,9 @@ function stack({ cfg, P }) {
 
 // ───────────────────────────── 4. stats ─────────────────────────────
 function stats({ data, P }) {
-  const t = data.totals, c = new Card('stats', HALF, 400, P, 11,
+  const t = data.totals, c = new Card('stats', HALF, 400, P, 8,
     `Activity: ${fmtNum(t.commits)} commits, ${fmtNum(t.prs)} pull requests, ${fmtNum(t.issues)} issues, ${fmtNum(t.stars)} stars, ${fmtNum(t.repos)} repositories${data.sample ? ' (sample data)' : ''}`);
-  c.text(32, 46, 'Activity', { size: 24, bold: true, anim: c.q('fade', 0, [0, 8]) });
+  head(c, 'stats', 'git shortlog -sn', 32);
   if (data.sample) c.sampleTag();
   const cols = [['commits', t.commits], ['PRs', t.prs], ['issues', t.issues], ['stars', t.stars], ['repos', t.repos]];
   const maxRows = 9, base = 332, pitch = 28, colW = (HALF - 64) / 5, maxV = Math.max(...cols.map((x) => x[1]), 1);
@@ -120,8 +129,8 @@ function stats({ data, P }) {
 // ───────────────────────────── 5. languages ─────────────────────────────
 function languages({ data, P }) {
   const shares = languageShares(data.languages);
-  const c = new Card('languages', HALF, 400, P, 13, 'Languages: ' + shares.map((s) => `${s.name} ${s.squares}%`).join(', ') + (data.sample ? ' (sample data)' : ''));
-  c.text(32, 46, 'Languages', { size: 24, bold: true, anim: c.q('fade', 0, [0, 8]) });
+  const c = new Card('languages', HALF, 400, P, 8, 'Languages: ' + shares.map((s) => `${s.name} ${s.squares}%`).join(', ') + (data.sample ? ' (sample data)' : ''));
+  head(c, 'languages', 'linguist --breakdown', 32);
   if (data.sample) c.sampleTag();
   const cls = (k, other) => (other ? 'ot' : 'l' + (4 - k));
   c.css += `.ot{fill:${P.muted};opacity:.55}`;
@@ -144,9 +153,9 @@ function languages({ data, P }) {
 // ───────────────────────────── 6. streak ─────────────────────────────
 function streak({ data, P }) {
   const days = data.days, s = streaks(days), max = Math.max(...days.map((d) => d.count), 1);
-  const c = new Card('streak', WIDE, 300, P, 14,
+  const c = new Card('streak', WIDE, 300, P, 10,
     `Contributions: ${fmtNum(s.total)} in the last year, current streak ${s.cur.len} days, longest streak ${s.best.len} days${data.sample ? ' (sample data)' : ''}`);
-  c.text(40, 46, 'Contributions', { size: 24, bold: true, anim: c.q('fade', 0, [0, 8]) });
+  head(c, 'contributions', 'git log --since=1.year');
   if (data.sample) c.sampleTag();
   const gx = 40, gy = 96, pitch = 17, sz = 14, off = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
   const weeks = Math.ceil((off + days.length) / 7), pos = (i) => ({ col: Math.floor((i + off) / 7), row: (i + off) % 7 });
@@ -192,7 +201,7 @@ function streak({ data, P }) {
 
 // ───────────────────────────── 7. projects ─────────────────────────────
 function projectsHead({ cfg, P }) {
-  const c = new Card('projects-head', WIDE, 110, P, 10, `Projects: ${cfg.projects.map((p) => p.name).join(', ')}`);
+  const c = new Card('projects-head', WIDE, 110, P, 7, `Projects: ${cfg.projects.map((p) => p.name).join(', ')}`);
   c.text(40, 62, 'Projects', { size: 34, bold: true, anim: c.q('fade', 0, [0, 10], 3) });
   c.text(40, 90, `${cfg.projects.length} repositories. Click a card to open it.`, { size: 18, cls: 'mu', anim: c.q('fade', 1, [0, 10], 3) });
   const r = rng('proj-head');
@@ -205,7 +214,7 @@ function projectsHead({ cfg, P }) {
 
 function project({ cfg, data, P }, idx) {
   const p = cfg.projects[idx], info = data.repos?.[p.name], lang = info?.language ?? p.language;
-  const c = new Card(`project-${idx}`, HALF, 250, P, 10, `${p.name}: ${p.description} Language: ${lang}. Tags: ${p.tags.join(', ')}`);
+  const c = new Card(`project-${idx}`, HALF, 250, P, 7, `${p.name}: ${p.description} Language: ${lang}. Tags: ${p.tags.join(', ')}`);
   c.text(32, 58, p.name, { size: 28, bold: true, anim: c.q('fade', 0, [2, 14], 3) });
   const r = rng(p.name);
   for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) {
@@ -231,7 +240,7 @@ function project({ cfg, data, P }, idx) {
 
 // ───────────────────────────── 8. links ─────────────────────────────
 function link({ cfg, P }, idx) {
-  const l = cfg.links[idx], c = new Card(`link-${idx}`, 230, 80, P, 10, `${l.label}: ${l.handle}`);
+  const l = cfg.links[idx], c = new Card(`link-${idx}`, 230, 80, P, 6, `${l.label}: ${l.handle}`);
   c.rect(16, 18, 44, 44, 'l0 bds', { rx: 8, extra: ' stroke-width="1.5"', anim: c.q('pop', 0, [2, 20]) });
   c.raw(`<g class="${c.q('pop', 0.5, [2, 20])}">${iconSvg(l.icon, 26, 28, 24, 'l3')}</g>`);
   c.text(72, 39, l.label, { size: 18, bold: true, anim: c.q('fade', 0.4, [4, 24], 3) });
@@ -241,7 +250,7 @@ function link({ cfg, P }, idx) {
 
 // ───────────────────────────── 9. footer ─────────────────────────────
 function footer({ cfg, P }) {
-  const c = new Card('footer', WIDE, 210, P, 10, 'git push origin main: Everything up-to-date');
+  const c = new Card('footer', WIDE, 210, P, 9, 'git push origin main: Everything up-to-date');
   c.text(40, 66, '$', { size: 26, bold: true, cls: 'l3', anim: c.q('fade', 0, [2, 12], 3) });
   c.text(72, 66, 'git push origin main', { size: 26, bold: true, anim: c.q('fade', 0.3, [2, 12], 3) });
   const n = 38;

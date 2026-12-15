@@ -26,14 +26,15 @@ for (const f of files) {
   if (!s.includes('prefers-reduced-motion')) fail(f, 'no reduced-motion rule');
   const text = [...s.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join('');
   if ([...text].some((c) => c.charCodeAt(0) > 126)) fail(f, 'non-ASCII text (may be missing from the font)');
-  const secs = [...new Set([...s.matchAll(/\s(\d+(?:\.\d+)?)s cubic-bezier/g)].map((m) => +m[1]))];
-  if (secs.length > 1 || secs.some((x) => x < 10 || x > 14)) fail(f, 'loop length ' + secs);
+  const secs = [...new Set([...s.matchAll(/\s(\d+(?:\.\d+)?)s (?:cubic-bezier\([^)]*\)|linear) (\w+) both/g)].map((m) => m[1] + ':' + m[2]))];
+  if (secs.length !== 1 || !secs[0].endsWith(':1') || +secs[0].split(':')[0] > 12) fail(f, 'must play once in 12s or less: ' + secs);
+  if (/infinite/.test(s)) fail(f, 'contains an infinite animation');
   const defined = new Set([...s.matchAll(/@keyframes ([a-z]\d+_\d+)/g)].map((m) => m[1]));
   const used = new Set([...s.matchAll(/class="[^"]*?\b([pfdlyx]\d+_\d+)\b/g)].map((m) => m[1]));
   for (const u of used) if (!defined.has(u)) fail(f, 'class without keyframes: ' + u);
   const ids = [...s.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   for (const m of s.matchAll(/url\(#([^)]+)\)/g)) if (!ids.includes(m[1])) fail(f, 'dangling url(#' + m[1] + ')');
-  console.log(`ok   ${f.padEnd(26)} ${(s.length / 1024).toFixed(1).padStart(6)} KB  loop ${secs[0]}s  ${used.size} animation slots`);
+  console.log(`ok   ${f.padEnd(26)} ${(s.length / 1024).toFixed(1).padStart(6)} KB  plays once, ${secs[0].split(':')[0]}s  ${used.size} animation slots`);
 }
 const want = 32;
 if (files.length !== want) fail('cards', `expected ${want} files, found ${files.length}`);

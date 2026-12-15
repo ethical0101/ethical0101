@@ -31,7 +31,7 @@ export class Card {
     const { P, w, h } = this;
     const sq = P.squares.map((c, i) => `.l${i}{fill:${c}}.l${i}s{stroke:${c}}`).join('');
     const base = `.t{font-family:${FONT}}.b{font-weight:700}.tx{fill:${P.text}}.mu{fill:${P.muted}}.txs{stroke:${P.text}}.mus{stroke:${P.muted}}` +
-      `.fr{fill:${P.card};stroke:${P.border}}.bx{fill:none;stroke:${P.border};stroke-width:1.5}.bd{fill:${P.border}}.bds{stroke:${P.border}}${sq}`;
+      `.nm{fill:${P.name ?? P.squares[3]}}.fr{fill:${P.card};stroke:${P.border}}.bx{fill:none;stroke:${P.border};stroke-width:1.5}.bd{fill:${P.border}}.bds{stroke:${P.border}}${sq}`;
     const fonts = await fontFaces(this.chars);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="ti">` +
       `<title id="ti">${esc(this.title)}</title>` +

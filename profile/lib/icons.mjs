@@ -13,15 +13,15 @@ export const siKey = (slug) => 'si' + slug.charAt(0).toUpperCase() + slug.slice(
 /** Returns {kind:'fill'|'line', d, viewBox} for a slug, falling back to a line icon, then a generic one. */
 export function iconFor(slug) {
   const hit = si[siKey(slug)];
-  if (hit) return { kind: 'fill', d: hit.path, source: 'simple-icons' };
+  if (hit) return { kind: 'fill', d: hit.path, hex: '#' + hit.hex, source: 'simple-icons' };
   if (LINE[slug]) return { kind: 'line', d: LINE[slug], source: 'line' };
   return { kind: 'line', d: LINE.code, source: 'line-generic' };
 }
 /** SVG markup for an icon, placed at x,y with the given pixel size, coloured with a CSS class. */
-export function iconSvg(slug, x, y, size, cls) {
+export function iconSvg(slug, x, y, size, cls, color) {
   const ic = iconFor(slug), s = size / 24;
   const tf = `translate(${x} ${y}) scale(${s})`;
   return ic.kind === 'fill'
-    ? `<path class="${cls}" transform="${tf}" d="${ic.d}"/>`
+    ? `<path ${color ? `fill="${color}"` : `class="${cls}"`} transform="${tf}" d="${ic.d}"/>`
     : `<path class="${cls}s" fill="none" stroke-width="${(1.8).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" transform="${tf}" d="${ic.d}"/>`;
 }

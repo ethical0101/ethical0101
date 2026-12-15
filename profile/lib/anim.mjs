@@ -1,6 +1,6 @@
 import { clamp, n1 } from './util.mjs';
 
-// One looping timeline per card: build -> hold -> clear -> (hidden) -> build again.
+// One timeline per card: it plays once when the image loads, then stays on the finished card.
 // Every animated element gets a class chosen from a small set of shared keyframes. Each class
 // is the same animation started at a different point (its "slot"), so a ripple needs 40
 // keyframe blocks instead of one per square.
@@ -13,7 +13,7 @@ const STATES = {
   growX: ['opacity:0;transform:scaleX(0)', 'opacity:1;transform:scaleX(1)', 'transform-origin:left']
 };
 const CODE = { pop: 'p', fade: 'f', drop: 'd', flip: 'l', growY: 'y', growX: 'x' };
-const SLOTS = 40, HOLD_END = 90, CLEAR_END = 94;
+const SLOTS = 40;
 
 export class Anim {
   constructor(seconds) { this.D = seconds; this.fams = new Map(); this.used = new Map(); }
@@ -30,10 +30,10 @@ export class Anim {
     const out = [];
     for (const [name, { kind, start, rise }] of this.used) {
       const [hid, shown, origin] = STATES[kind];
-      const s = n1(start), e = n1(Math.min(start + rise, HOLD_END - 1));
+      const s = n1(start), e = n1(Math.min(start + rise, 99));
       const first = s > 0 ? `0%,${s}%` : '0%';
-      out.push(`@keyframes ${name}{${first}{${hid}}${e}%,${HOLD_END}%{${shown}}${CLEAR_END}%,100%{${hid}}}` +
-        `.${name}{animation:${name} ${this.D}s cubic-bezier(.2,.8,.3,1) infinite;${origin ? 'transform-box:fill-box;' + origin : ''}}`);
+      out.push(`@keyframes ${name}{${first}{${hid}}${e}%,100%{${shown}}}` +
+        `.${name}{animation:${name} ${this.D}s cubic-bezier(.2,.8,.3,1) 1 both;${origin ? 'transform-box:fill-box;' + origin : ''}}`);
     }
     return out.join('\n');
   }
