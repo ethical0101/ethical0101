@@ -1,0 +1,202 @@
+{
+  "github": "ethical0101",
+  "name": "Druv",
+  "role": "AI/ML Engineer and Full stack dev",
+  "location": "Vellore, India",
+  "photo": {
+    "file": "profile/avatar.jpg",
+    "crop": {
+      "left": 190,
+      "top": 0,
+      "size": 900
+    }
+  },
+  "about": [
+    {
+      "message": "building computer-vision pipelines and RAG systems",
+      "date": "today"
+    },
+    {
+      "message": "learning applied ML pipelines and LLM evaluation",
+      "date": "this week"
+    },
+    {
+      "message": "shipped MyDCF, a React Native fintech app, to Google Play",
+      "date": "last month"
+    },
+    {
+      "message": "first commit: started building software",
+      "date": "2024"
+    }
+  ],
+  "stack": [
+    {
+      "name": "Python",
+      "icon": "python"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "typescript"
+    },
+    {
+      "name": "JavaScript",
+      "icon": "javascript"
+    },
+    {
+      "name": "Java",
+      "icon": "java"
+    },
+    {
+      "name": "PyTorch",
+      "icon": "pytorch"
+    },
+    {
+      "name": "TensorFlow",
+      "icon": "tensorflow"
+    },
+    {
+      "name": "scikit-learn",
+      "icon": "scikitlearn"
+    },
+    {
+      "name": "OpenCV",
+      "icon": "opencv"
+    },
+    {
+      "name": "React",
+      "icon": "react"
+    },
+    {
+      "name": "Next.js",
+      "icon": "nextdotjs"
+    },
+    {
+      "name": "Tailwind",
+      "icon": "tailwindcss"
+    },
+    {
+      "name": "FastAPI",
+      "icon": "fastapi"
+    },
+    {
+      "name": "Node.js",
+      "icon": "nodedotjs"
+    },
+    {
+      "name": "PostgreSQL",
+      "icon": "postgresql"
+    },
+    {
+      "name": "Docker",
+      "icon": "docker"
+    },
+    {
+      "name": "Git",
+      "icon": "git"
+    }
+  ],
+  "projects": [
+    {
+      "name": "RDD-YOLO",
+      "repo": "ethical0101/RDD-YOLO",
+      "url": "https://github.com/ethical0101/RDD-YOLO",
+      "description": "Road damage detection that geotags potholes and cracks on a map, with inference running in the browser.",
+      "language": "Python",
+      "tags": [
+        "computer-vision",
+        "yolo",
+        "onnx"
+      ]
+    },
+    {
+      "name": "DocuVerify",
+      "repo": "ethical0101/DocuVerify",
+      "url": "https://github.com/ethical0101/DocuVerify",
+      "description": "Explainable AI that flags manipulated identity and education documents and shows its evidence.",
+      "language": "Python",
+      "tags": [
+        "explainable-ai",
+        "ocr",
+        "fastapi"
+      ]
+    },
+    {
+      "name": "Document-Planner",
+      "repo": "ethical0101/Document-Planner",
+      "url": "https://github.com/ethical0101/Document-Planner",
+      "description": "Notion-style collaborative editor with live presence, threaded comments and mentions.",
+      "language": "TypeScript",
+      "tags": [
+        "nextjs",
+        "realtime",
+        "firestore"
+      ]
+    },
+    {
+      "name": "RAG-Medical-Assistant",
+      "repo": "ethical0101/RAG-Medical-Assistant",
+      "url": "https://github.com/ethical0101/RAG-Medical-Assistant",
+      "description": "Ask questions across clinical PDFs with retrieval-augmented generation and fast hosted LLMs.",
+      "language": "Python",
+      "tags": [
+        "rag",
+        "langchain",
+        "pinecone"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Instagram",
+      "handle": "@i__am__hack_er",
+      "url": "https://www.instagram.com/i__am__hack_er/",
+      "icon": "instagram"
+    },
+    {
+      "label": "GitHub",
+      "handle": "@ethical0101",
+      "url": "https://github.com/ethical0101",
+      "icon": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "in/kommidruthendra",
+      "url": "https://www.linkedin.com/in/kommidruthendra/",
+      "icon": "linkedin"
+    },
+    {
+      "label": "Email",
+      "handle": "kommidruthendra2005",
+      "url": "mailto:kommidruthendra2005@gmail.com",
+      "icon": "gmail"
+    }
+  ],
+  "colors": {
+    "light": {
+      "card": "#FBF3EC",
+      "border": "#EAD3CC",
+      "text": "#1E0B0C",
+      "muted": "#7A5E5A",
+      "squares": [
+        "#F1E2DD",
+        "#F7C6BF",
+        "#F08A80",
+        "#E1141A",
+        "#9A0B10"
+      ]
+    },
+    "dark": {
+      "card": "#140A0B",
+      "border": "#2E1A1C",
+      "text": "#FBF3EC",
+      "muted": "#A98F8B",
+      "squares": [
+        "#24100F",
+        "#6B1118",
+        "#B81C24",
+        "#F23A3F",
+        "#FF9C98"
+      ]
+    }
+  }
+}

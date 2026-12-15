@@ -1,0 +1,18 @@
+{
+  "header": "Druv, AI/ML Engineer and Full stack dev, Vellore, India",
+  "about": "About, as a git log graph: building computer-vision pipelines and RAG systems (today); learning applied ML pipelines and LLM evaluation (this week); shipped MyDCF, a React Native fintech app, to Google Play (last month); first commit: started building software (2024)",
+  "stack": "Stack: Python, TypeScript, JavaScript, Java, PyTorch, TensorFlow, scikit-learn, OpenCV, React, Next.js, Tailwind, FastAPI, Node.js, PostgreSQL, Docker, Git",
+  "stats": "Activity: 554 commits, 34 pull requests, 0 issues, 26 stars, 52 repositories",
+  "languages": "Languages: Python 60%, Jupyter Notebook 13%, TypeScript 10%, JavaScript 8%, Other 9%",
+  "streak": "Contributions: 584 in the last year, current streak 1 days, longest streak 13 days",
+  "projects-head": "Projects: RDD-YOLO, DocuVerify, Document-Planner, RAG-Medical-Assistant",
+  "project-0": "RDD-YOLO: Road damage detection that geotags potholes and cracks on a map, with inference running in the browser. Language: Python. Tags: computer-vision, yolo, onnx",
+  "project-1": "DocuVerify: Explainable AI that flags manipulated identity and education documents and shows its evidence. Language: TypeScript. Tags: explainable-ai, ocr, fastapi",
+  "project-2": "Document-Planner: Notion-style collaborative editor with live presence, threaded comments and mentions. Language: JavaScript. Tags: nextjs, realtime, firestore",
+  "project-3": "RAG-Medical-Assistant: Ask questions across clinical PDFs with retrieval-augmented generation and fast hosted LLMs. Language: Python. Tags: rag, langchain, pinecone",
+  "link-0": "Instagram: @i__am__hack_er",
+  "link-1": "GitHub: @ethical0101",
+  "link-2": "LinkedIn: in/kommidruthendra",
+  "link-3": "Email: kommidruthendra2005",
+  "footer": "git push origin main: Everything up-to-date"
+}
