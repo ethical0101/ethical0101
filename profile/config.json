@@ -4,11 +4,11 @@
   "role": "AI/ML Engineer and Full stack dev",
   "location": "Vellore, India",
   "photo": {
-    "file": "profile/avatar.jpg",
+    "file": "profile/avatar.png",
     "crop": {
-      "left": 190,
-      "top": 0,
-      "size": 900
+      "left": 215,
+      "top": 110,
+      "size": 760
     }
   },
   "about": [
